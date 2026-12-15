@@ -1,0 +1,134 @@
+{
+  "domain": "example.com",
+  "checkedAt": "2026-12-15T06:11:32Z",
+  "outcome": "HANDSHAKE_COMPLETED",
+  "tlsVersion": "TLS 1.3",
+  "keyExchange": "X25519MLKEM768",
+  "postQuantumKeyExchange": true,
+  "certificate": {
+    "keyAlgorithm": "ECDSA",
+    "keyBits": 256,
+    "curve": "P-256",
+    "trust": "TRUSTED",
+    "quantumStatus": "DEPRECATED_2030",
+    "quantumVulnerable": true
+  },
+  "score": 71,
+  "grade": "C",
+  "gradeCap": null,
+  "method": "pqc-score-v1",
+  "checks": [
+    {
+      "id": "PQ_KEY_EXCHANGE",
+      "status": "PASS",
+      "points": 25,
+      "maxPoints": 25,
+      "detail": "The server agreed to X25519MLKEM768, a hybrid post-quantum key exchange, with a browser-like client.",
+      "value": "X25519MLKEM768"
+    },
+    {
+      "id": "PQ_GROUPS",
+      "status": "WARN",
+      "points": 0,
+      "maxPoints": 5,
+      "detail": "The server accepts neither SecP256r1MLKEM768 nor SecP384r1MLKEM1024, the other ML-KEM hybrids clients offer.",
+      "value": "none"
+    },
+    {
+      "id": "TLS13",
+      "status": "PASS",
+      "points": 15,
+      "maxPoints": 15,
+      "detail": "The server speaks TLS 1.3, the only version with a post-quantum key exchange.",
+      "value": "TLS 1.3"
+    },
+    {
+      "id": "CIPHER",
+      "status": "WARN",
+      "points": 3,
+      "maxPoints": 5,
+      "detail": "The server encrypts with AES-128, still approved, but AES-256 keeps a wider margin against quantum search.",
+      "value": "TLS_AES_128_GCM_SHA256"
+    },
+    {
+      "id": "TLS12_FALLBACK",
+      "status": "WARN",
+      "points": 3,
+      "maxPoints": 5,
+      "detail": "TLS 1.2 is on, so a client without TLS 1.3 gets a classical key exchange.",
+      "value": "on"
+    },
+    {
+      "id": "TLS12_FORWARD_SECRECY",
+      "status": "PASS",
+      "points": 10,
+      "maxPoints": 10,
+      "detail": "Over TLS 1.2 the server uses an ephemeral key exchange, so a stolen server key cannot decrypt past sessions.",
+      "value": "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"
+    },
+    {
+      "id": "NO_LEGACY_TLS",
+      "status": "FAIL",
+      "points": 0,
+      "maxPoints": 15,
+      "detail": "The server still accepts TLS 1.1, which browsers dropped in 2020.",
+      "value": "TLS 1.1"
+    },
+    {
+      "id": "CERT_NAME",
+      "status": "INFO",
+      "points": 0,
+      "maxPoints": 0,
+      "detail": "The certificate covers this host.",
+      "value": "example.com"
+    },
+    {
+      "id": "CERT_CHAIN",
+      "status": "INFO",
+      "points": 0,
+      "maxPoints": 0,
+      "detail": "The chain leads to a trusted root.",
+      "value": "3 certificates"
+    },
+    {
+      "id": "CERT_SIGNATURE",
+      "status": "INFO",
+      "points": 0,
+      "maxPoints": 0,
+      "detail": "The certificate is signed with ECDSA-SHA256, a classical signature; browsers accept no post-quantum certificate yet, so this does not count.",
+      "value": "ECDSA-SHA256"
+    },
+    {
+      "id": "CERT_KEY_STRENGTH",
+      "status": "WARN",
+      "points": 5,
+      "maxPoints": 10,
+      "detail": "The weakest key in the chain is ECDSA P-256; every RSA and elliptic-curve key falls to a large quantum computer, so this rates only its classical strength.",
+      "value": "ECDSA P-256"
+    },
+    {
+      "id": "CA_KEY",
+      "status": "WARN",
+      "points": 0,
+      "maxPoints": 0,
+      "detail": "A CA in the chain uses an ECDSA P-256 key, which Chrome stops trusting on 15 March 2027.",
+      "value": "ECDSA P-256, ECDSA P-384"
+    },
+    {
+      "id": "CERT_LIFETIME",
+      "status": "PASS",
+      "points": 10,
+      "maxPoints": 10,
+      "detail": "The certificate's 91-day lifetime is within the CA/Browser Forum's 200-day limit, with time left to renew.",
+      "value": "91 days, 48 left"
+    },
+    {
+      "id": "LEGACY_ALGORITHMS",
+      "status": "INFO",
+      "points": 0,
+      "maxPoints": 0,
+      "detail": "No certificate in the chain uses MD5, SHA-1 or an RSA key under 2048 bits.",
+      "value": "none"
+    }
+  ]
+}
