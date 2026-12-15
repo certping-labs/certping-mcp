@@ -100,7 +100,7 @@ export function resolveApiUrl(raw: string | undefined): string {
  */
 export function hostFromInput(input: string): { host: string } | { port: number } {
   const trimmed = input.trim();
-  const looksLikeUrl = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) || /[/:]/.test(trimmed);
+  const looksLikeUrl = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) || /[/:?#]/.test(trimmed);
   if (!looksLikeUrl) {
     return { host: trimmed };
   }
@@ -114,8 +114,10 @@ export function hostFromInput(input: string): { host: string } | { port: number 
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     return { host: trimmed };
   }
-  if (url.port !== "" && url.port !== "443") {
-    return { port: Number(url.port) };
+  const explicitPort = /^(?:[a-z][a-z0-9+.-]*:\/\/)?[^/?#]*:(\d+)(?:[/?#]|$)/i.exec(trimmed)?.[1];
+  const port = url.port !== "" ? url.port : explicitPort;
+  if (port !== undefined && Number(port) !== 443) {
+    return { port: Number(port) };
   }
   return { host: url.hostname };
 }

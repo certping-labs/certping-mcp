@@ -40,6 +40,8 @@ describe("hostFromInput", () => {
     ["http://Example.COM", "example.com"],
     ["example.com/path", "example.com"],
     ["https://example.com:443/", "example.com"],
+    ["example.com?x=1", "example.com"],
+    ["example.com#top", "example.com"],
   ])("%s -> %s", (input, host) => {
     expect(hostFromInput(input)).toEqual({ host });
   });
@@ -47,6 +49,7 @@ describe("hostFromInput", () => {
   it("reports a port other than 443", () => {
     expect(hostFromInput("https://example.com:8443")).toEqual({ port: 8443 });
     expect(hostFromInput("example.com:8443")).toEqual({ port: 8443 });
+    expect(hostFromInput("http://example.com:80/")).toEqual({ port: 80 });
   });
 
   it("passes what is not an http URL through for the API to judge", () => {
