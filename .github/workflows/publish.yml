@@ -1,17 +1,26 @@
 name: Publish
 
 # A version tag (v0.1.0) publishes the package to npm with provenance, then lists it in the official MCP Registry.
-# Needs the repository secret NPM_TOKEN, an npm automation token allowed to publish @certping/mcp.
+# Needs the repository secret NPM_TOKEN, an npm token that can publish @certping/mcp and bypasses 2FA.
+# To finish a release that stopped halfway, run this workflow by hand on its tag: a version npm already has is not
+# published again.
 
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to finish, such as v0.1.0
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 env:
   MCP_PUBLISHER_VERSION: "1.8.31"
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   publish:
@@ -23,6 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -31,12 +41,27 @@ jobs:
       - name: Tag matches the package version
         run: |
           version="$(node -p 'require("./package.json").version')"
-          test "${GITHUB_REF_NAME}" = "v${version}" || { echo "tag ${GITHUB_REF_NAME} is not v${version}"; exit 1; }
+          test "${RELEASE_TAG}" = "v${version}" || { echo "tag ${RELEASE_TAG} is not v${version}"; exit 1; }
       - run: npm ci --ignore-scripts
       - run: npm run check
-      - run: npm publish --provenance --access public
+      - name: Publish to npm
+        run: |
+          status="$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@certping/mcp/${RELEASE_TAG#v}")"
+          case "${status}" in
+            200) echo "npm already has ${RELEASE_TAG}" ;;
+            404) npm publish --provenance --access public ;;
+            *) echo "npm answered ${status}"; exit 1 ;;
+          esac
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # The MCP Registry refuses a package it cannot see on npm, and npm takes a few minutes to show a new version.
+      - name: Wait until npm shows the version
+        run: |
+          for _ in $(seq 1 60); do
+            if curl -fsS -o /dev/null "https://registry.npmjs.org/@certping/mcp/${RELEASE_TAG#v}"; then exit 0; fi
+            sleep 15
+          done
+          echo "npm does not show ${RELEASE_TAG} after 15 minutes"; exit 1
       - name: Install mcp-publisher
         run: |
           base="https://github.com/modelcontextprotocol/registry/releases/download/v${MCP_PUBLISHER_VERSION}"
